@@ -89,7 +89,7 @@
   // The test deployment (the /dev address from Deploy > Test deployments). Used when the link ends in &test=1.
   const TEST_URL   = 'https://script.google.com/a/macros/schools.nyc.gov/s/AKfycbz2OpzOU1nNSRCA5AvlwgdISIkypduQveqiret8MrX1/dev';
   // Shown to students as the account to use, e.g. 'your @nycstudents.net account'. Plain text.
-  const ACCOUNT_HINT = 'your @nycstudents.net account';
+  const ACCOUNT_HINT = '@nycstudents';
   // Folder (on this site) holding the assignment configs, for showing the assignment's title.
   const ASSIGN_DIR = 'Assignments/';
   const CHECK_SECONDS = 12;          // how long to wait for the sign-in check
@@ -138,7 +138,7 @@
     $('acct').textContent = ACCOUNT_HINT;
     if (skipped) {
       $('helpHead').textContent = 'One more step';
-      $('helpLead').innerHTML = 'Your browser doesn’t let this page check your sign-in. Make sure you’re signed in to Google with your <strong></strong>, then open the assignment.';
+      $('helpLead').innerHTML = 'Your browser doesn’t let this page check your sign-in. Make sure you’re signed in to Google Classroom with your <strong></strong> account, then open the assignment.';
       $('helpLead').querySelector('strong').textContent = ACCOUNT_HINT;
     }
     // Put the tip for this browser first and highlight it; keep the others for reference.
