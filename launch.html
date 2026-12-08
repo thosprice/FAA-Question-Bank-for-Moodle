@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAA Test Questions</title>
-<!-- Link preview (Google Classroom and others). Previews don't run scripts, so these stay generic. -->
+<!-- Link preview for apps that read these tags (Slack, Teams, email). Google Classroom ignores them and
+     takes a picture of the top of the page instead, which is why the page opens with a banner. -->
 <meta property="og:title" content="FAA Test Questions">
 <meta property="og:description" content="Open your assignment. Sign in with your school Google account.">
 <meta property="og:type" content="website">
@@ -29,8 +30,22 @@
   body { margin: 0; background: var(--bg); color: var(--ink);
          font: 17px/1.5 "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif; }
   main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
-  .kicker { color: var(--muted); font-size: .9rem; margin: 0; }
-  h1 { font-size: 1.6rem; margin: .1rem 0 1.25rem; line-height: 1.25; }
+  /* Banner: Google Classroom's thumbnail is a picture of the top of this page, so this is what it shows. */
+  .banner { position: relative; overflow: hidden; background-color: #14365F; color: #fff;
+            background-image: linear-gradient(#183F6E 1px, transparent 1px), linear-gradient(90deg, #183F6E 1px, transparent 1px);
+            background-size: 40px 40px; padding: 2.2rem 1rem 3.6rem; }
+  .banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2rem; background:
+            #0F2A4A repeating-linear-gradient(90deg, transparent 0 3rem, #E8EEF4 3rem 5.5rem) center / 100% 5px no-repeat; }
+  .banner .inner { position: relative; max-width: 40rem; margin: 0 auto; padding-right: 7.5rem; }
+  @media (min-width: 30rem) {   /* tall on wide screens, so it fills most of a page-picture thumbnail */
+    .banner { min-height: 46vh; display: flex; align-items: center; }
+    .banner .inner { flex: 1; }
+  }
+  .banner svg { position: absolute; right: 0; top: 50%; width: 6.5rem; height: 6.5rem; transform: translateY(-50%); }
+  .kicker { font-size: 1.05rem; font-weight: 700; letter-spacing: .01em; color: #B9CCE0; margin: 0; }
+  h1 { font-size: 2.1rem; margin: .15rem 0 0; line-height: 1.15; overflow-wrap: anywhere; }
+  @media (max-width: 30rem) { .banner .inner { padding-right: 0; } .banner svg { display: none; } h1 { font-size: 1.7rem; } }
+  main { padding-top: 1.5rem; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.1rem 1.1rem .4rem; }
   .card.problem { border-left: 4px solid var(--bad); }
   h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
@@ -52,9 +67,23 @@
 </style>
 </head>
 <body>
+<header class="banner">
+  <div class="inner">
+    <p class="kicker">FAA Test Questions</p>
+    <h1 id="title">Your assignment</h1>
+    <script>
+      // Show a readable name at once (before the config is read), in case a thumbnail is taken early.
+      (function () {
+        var a = new URLSearchParams(location.search).get('a') || '';
+        if (!/^[A-Za-z0-9_-]{1,64}$/.test(a)) return;
+        var t = a.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+        document.getElementById('title').textContent = t.charAt(0).toUpperCase() + t.slice(1);
+      })();
+    </script>
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#fff" d="M96 50l-9-4H62L38 8H28l12 38H18l-8-12H3l5 16-5 16h7l8-12h22L28 92h10l24-38h25z"/></svg>
+  </div>
+</header>
 <main>
-  <p class="kicker">FAA Test Questions</p>
-  <h1 id="title">Opening your assignment…</h1>
 
   <section id="checking" class="card">
     <p><span class="spinner" aria-hidden="true"></span><span id="checkMsg">Checking that you're signed in with your school Google account…</span></p>
@@ -120,7 +149,8 @@
   const TIP_FOR = { brave: 'other', ddg: 'other' };   // these use the "Other browsers" tip
 
   function readable(name) {                       // MP1-Review-Questions -> MP1 Review Questions
-    return name.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+    const t = name.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
   /**
