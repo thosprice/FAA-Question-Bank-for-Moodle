@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAA Test Questions</title>
+<!-- Link preview (Google Classroom and others). Previews don't run scripts, so these stay generic. -->
+<meta property="og:title" content="FAA Test Questions">
+<meta property="og:description" content="Open your assignment. Sign in with your school Google account.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://thosprice.github.io/FAA-Question-Bank-for-Moodle/launch-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D5FA8'/%3E%3Cpath d='M16 5l2 9 9 4-9 1-2 8-2-8-9-1 9-4z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+  :root {
+    --bg: #EDF1F4; --panel: #FFFFFF; --ink: #1B2A38; --muted: #5B6B7A; --line: #C9D3DC;
+    --blue: #1D5FA8; --bad: #B3261E; --bad-bg: #FBE9E7; --hl: #E8F0F9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121A22; --panel: #1A2530; --ink: #E3EAF0; --muted: #9AAAB8; --line: #2F3E4C;
+      --blue: #6FA8E8; --bad: #F08A80; --bad-bg: #3A2020; --hl: #1C2C3E;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .kicker { color: var(--muted); font-size: .9rem; margin: 0; }
+  h1 { font-size: 1.6rem; margin: .1rem 0 1.25rem; line-height: 1.25; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1.1rem 1.1rem .4rem; }
+  .card.problem { border-left: 4px solid var(--bad); }
+  h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  p { margin: 0 0 .8rem; }
+  .muted { color: var(--muted); }
+  .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin: 1rem 0; }
+  .btn { display: inline-block; font: inherit; font-weight: 700; padding: .55rem 1rem; border-radius: 4px;
+         border: 1px solid var(--blue); background: var(--blue); color: #fff; text-decoration: none; cursor: pointer; }
+  .btn.secondary { background: transparent; color: var(--blue); }
+  .btn:focus-visible { outline: 3px solid #A3246F; outline-offset: 2px; }
+  .tips p { padding: .35rem .6rem; border-radius: 4px; }
+  .tips p.yours { background: var(--hl); }
+  .spinner { display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--line); border-top-color: var(--blue);
+             border-radius: 50%; vertical-align: -2px; margin-right: .4rem; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+  iframe#probe { position: absolute; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">FAA Test Questions</p>
+  <h1 id="title">Opening your assignment…</h1>
+
+  <section id="checking" class="card">
+    <p><span class="spinner" aria-hidden="true"></span><span id="checkMsg">Checking that you're signed in with your school Google account…</span></p>
+  </section>
+
+  <section id="help" class="card problem" hidden>
+    <h2 id="helpHead">We couldn't open your assignment.</h2>
+    <p id="helpLead">This almost always means your browser isn't signed in to your <strong id="acct">school Google account</strong>.</p>
+    <div class="actions">
+      <a class="btn" id="chooseBtn" href="#">Choose my school account</a>
+      <a class="btn secondary" id="openBtn" href="#">Open the assignment anyway</a>
+    </div>
+    <div class="tips" id="tips">
+      <p data-b="chrome"><b>Chrome users:</b> switch to your school Chrome profile (click the profile picture at the top right), then open the link again.</p>
+      <p data-b="firefox"><b>Firefox users:</b> Firefox blocks the sign-in check. Sign in to Google with your school account, then click <b>Open the assignment anyway</b>.</p>
+      <p data-b="safari"><b>Safari, iPhone and iPad users:</b> these browsers block the sign-in check. Sign in to Google with your school account, then click <b>Open the assignment anyway</b>.</p>
+      <p data-b="other"><b>Other browsers:</b> sign in to Google with your school account and click <b>Open the assignment anyway</b>. If that fails, use Chrome with your school profile.</p>
+    </div>
+    <p class="muted">Still stuck? Tell your teacher which browser you're using and what you see.</p>
+  </section>
+
+  <section id="bad" class="card problem" hidden>
+    <h2>This link is incomplete.</h2>
+    <p>Please go back to Google Classroom and open the assignment link again, or tell your teacher.</p>
+  </section>
+</main>
+
+<script>
+  // ===== Settings ===========================================================
+  // The assessment web app (the /exec address from Deploy > Manage deployments). Leave out ?a=… and &authuser=….
+  const SCRIPT_URL = 'https://script.google.com/a/macros/schools.nyc.gov/s/AKfycbwkG_iiiiuMC_KHVVRMYnip0lATe6CeUrBYK4k146fzm50Dx6aY8XiLzvY-Z2gk17gs7g/exec';
+  // The test deployment (the /dev address from Deploy > Test deployments). Used when the link ends in &test=1.
+  const TEST_URL   = 'PASTE_THE_DEV_ADDRESS_HERE';
+  // Shown to students as the account to use, e.g. 'your @nycstudents.net account'. Plain text.
+  const ACCOUNT_HINT = 'school Google account';
+  // Folder (on this site) holding the assignment configs, for showing the assignment's title.
+  const ASSIGN_DIR = 'Assignments/';
+  const CHECK_SECONDS = 12;          // how long to wait for the sign-in check
+
+  // ===== Launcher ===========================================================
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const a = params.get('a') || '';
+  const base = params.get('test') === '1' ? TEST_URL : SCRIPT_URL;
+
+  /** Which tip applies. Brave and DuckDuckGo look like Chrome but block the check like Firefox. */
+  async function browserKind() {
+    const ua = navigator.userAgent;
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'safari'; // every iOS browser is Safari inside
+    if (/Firefox|FxiOS/.test(ua)) return 'firefox';
+    if (/Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(ua)) return 'safari';
+    if (/DuckDuckGo|Ddg\//.test(ua)) return 'ddg';
+    try { if (navigator.brave && await navigator.brave.isBrave()) return 'brave'; } catch (e) { /* not Brave */ }
+    if (/Chrome|Chromium/.test(ua) && !/Edg|OPR/.test(ua)) return 'chrome';
+    return 'other';
+  }
+  // Browsers known to block the background check: skip it and go straight to the help with the Open button.
+  const BLOCKS_CHECK = { firefox: true, safari: true, brave: true, ddg: true };
+  const TIP_FOR = { brave: 'other', ddg: 'other' };   // these use the "Other browsers" tip
+
+  function readable(name) {                       // MP1-Review-Questions -> MP1 Review Questions
+    return name.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+  }
+
+  async function showTitle() {
+    let title = readable(a);
+    try {
+      const r = await fetch(ASSIGN_DIR + encodeURIComponent(a) + '.txt', { cache: 'no-cache' });
+      if (r.ok) {
+        const m = (await r.text()).match(/^\s*title\s*:\s*(.+?)\s*$/im);
+        if (m) title = m[1];
+      }
+    } catch (e) { /* keep the readable name */ }
+    $('title').textContent = title;
+    document.title = title + ' · FAA Test Questions';
+  }
+
+  function showHelp(kind, skipped) {
+    $('checking').hidden = true;
+    $('help').hidden = false;
+    $('acct').textContent = ACCOUNT_HINT;
+    if (skipped) {
+      $('helpHead').textContent = 'One more step';
+      $('helpLead').innerHTML = 'Your browser doesn’t let this page check your sign-in. Make sure you’re signed in to Google with your <strong></strong>, then open the assignment.';
+      $('helpLead').querySelector('strong').textContent = ACCOUNT_HINT;
+    }
+    // Put the tip for this browser first and highlight it; keep the others for reference.
+    const tips = $('tips');
+    const mine = tips.querySelector('[data-b="' + (TIP_FOR[kind] || kind) + '"]');
+    if (mine) { mine.classList.add('yours'); tips.prepend(mine); }
+    $('openBtn').focus();
+  }
+
+  async function main() {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(a)) {
+      $('title').textContent = 'FAA Test Questions';
+      $('checking').hidden = true;
+      $('bad').hidden = false;
+      return;
+    }
+    const target = base + '?a=' + encodeURIComponent(a);
+    $('openBtn').href = target;
+    $('chooseBtn').href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(target);
+    showTitle();
+
+    const kind = await browserKind();
+    if (BLOCKS_CHECK[kind]) { showHelp(kind, true); return; }
+
+    // Load the app's tiny sign-in check out of sight. It runs only if Google lets this browser's
+    // account in, and then it sends us a message. No message in time means it was refused.
+    let done = false;
+    window.addEventListener('message', ev => {
+      if (done || !/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin)) return;
+      if (ev.data && ev.data.faaq === 'ok') {
+        done = true;
+        $('checkMsg').textContent = 'Signed in. Opening the assignment…';
+        location.replace(target);
+      }
+    });
+    const probe = document.createElement('iframe');
+    probe.id = 'probe';
+    probe.title = 'Sign-in check';
+    probe.setAttribute('aria-hidden', 'true');
+    probe.src = base + '?check=1';
+    document.body.appendChild(probe);
+    setTimeout(() => { if (!done) $('checkMsg').textContent = 'Still checking. This can take a few seconds…'; }, 4000);
+    setTimeout(() => { if (!done) { done = true; probe.remove(); showHelp(kind, false); } }, CHECK_SECONDS * 1000);
+  }
+  main();
+</script>
+</body>
+</html>
