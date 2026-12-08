@@ -61,7 +61,7 @@
   </section>
 
   <section id="help" class="card problem" hidden>
-    <h2 id="helpHead">The assignment can't be launched automatically.</h2>
+    <h2 id="helpHead">We couldn't open your assignment.</h2>
     <p id="helpLead">This almost always means 1) your browser isn't signed in to your <strong id="acct">school Google account</strong> or 2) your browser (maybe in an extension) is blocking third-party cookies.</p>
     <div class="actions">
       <a class="btn" id="chooseBtn" href="#">Choose my school account or login.</a>
@@ -77,8 +77,9 @@
   </section>
 
   <section id="bad" class="card problem" hidden>
-    <h2>This link is incomplete.</h2>
-    <p>Please go back to Google Classroom and open the assignment link again, or tell your teacher.</p>
+    <h2 id="badHead">This link is incomplete.</h2>
+    <p id="badText">Please go back to Google Classroom and open the assignment link again, or tell your teacher.</p>
+    <p class="muted" id="badDetail" hidden></p>
   </section>
 </main>
 
@@ -90,8 +91,11 @@
   const TEST_URL   = 'https://script.google.com/a/macros/schools.nyc.gov/s/AKfycbz2OpzOU1nNSRCA5AvlwgdISIkypduQveqiret8MrX1/dev';
   // Shown to students as the account to use, e.g. 'your @nycstudents.net account'. Plain text.
   const ACCOUNT_HINT = '@nycstudents account';
-  // Folder (on this site) holding the assignment configs, for showing the assignment's title.
+  // Folder (on this site) holding the assignment configs: used to show the title and catch a wrong link.
   const ASSIGN_DIR = 'Assignments/';
+  // A file that always exists on this site. If it can't be read either, the site itself is unreachable
+  // and the launcher carries on instead of blaming the link.
+  const CONTROL_FILE = 'figureReferences.txt';
   const CHECK_SECONDS = 12;          // how long to wait for the sign-in check
 
   // ===== Launcher ===========================================================
@@ -119,17 +123,44 @@
     return name.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
   }
 
-  async function showTitle() {
-    let title = readable(a);
-    try {
-      const r = await fetch(ASSIGN_DIR + encodeURIComponent(a) + '.txt', { cache: 'no-cache' });
-      if (r.ok) {
-        const m = (await r.text()).match(/^\s*title\s*:\s*(.+?)\s*$/im);
-        if (m) title = m[1];
-      }
-    } catch (e) { /* keep the readable name */ }
+  /**
+   * Reads the assignment's config from this site. Returns
+   *   { status: 'ok', title }      found and it selects questions
+   *   { status: 'missing' }        no such file (wrong or mistyped link, or not committed yet)
+   *   { status: 'unset' }          the file exists but selects no questions (empty or not finished)
+   *   { status: 'unknown', title } the site couldn't be read; let the app decide
+   * Only 'missing' and 'unset' stop the launch. The admin page does the full validation.
+   */
+  async function readConfig() {
+    const fallback = { status: 'unknown', title: readable(a) };
+    let r;
+    try { r = await fetch(ASSIGN_DIR + encodeURIComponent(a) + '.txt', { cache: 'no-cache' }); }
+    catch (e) { return fallback; }
+    if (r.status === 404) {
+      try {
+        const c = await fetch(CONTROL_FILE, { cache: 'no-cache' });
+        return c.ok ? { status: 'missing' } : fallback;       // site readable, so the link is wrong
+      } catch (e) { return fallback; }
+    }
+    if (!r.ok) return fallback;
+    const text = await r.text();
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && l.indexOf('//') !== 0);
+    if (!lines.some(l => /^#\s*\S+$/.test(l) || /^R\d*\s*:/i.test(l) || /^R\d+\s+\S/i.test(l))) return { status: 'unset' };
+    const m = text.match(/^\s*title\s*:\s*(.+?)\s*$/im);
+    return { status: 'ok', title: m ? m[1] : readable(a) };
+  }
+
+  function showTitle(title) {
     $('title').textContent = title;
     document.title = title + ' · FAA Test Questions';
+  }
+
+  function showBad(head, text, detail) {
+    $('checking').hidden = true;
+    $('bad').hidden = false;
+    $('badHead').textContent = head;
+    $('badText').textContent = text;
+    if (detail) { $('badDetail').textContent = detail; $('badDetail').hidden = false; }
   }
 
   function showHelp(kind, skipped) {
@@ -138,7 +169,7 @@
     $('acct').textContent = ACCOUNT_HINT;
     if (skipped) {
       $('helpHead').textContent = 'One more step';
-      $('helpLead').innerHTML = 'Your browser doesn’t let this page check your sign-in. Make sure you’re signed in to Google Classroom with your <strong></strong> account, then open the assignment.';
+      $('helpLead').innerHTML = 'Your browser doesn’t let this page check your sign-in. Make sure you’re signed in to Google with your <strong></strong>, then open the assignment.';
       $('helpLead').querySelector('strong').textContent = ACCOUNT_HINT;
     }
     // Put the tip for this browser first and highlight it; keep the others for reference.
@@ -151,14 +182,28 @@
   async function main() {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(a)) {
       $('title').textContent = 'FAA Test Questions';
-      $('checking').hidden = true;
-      $('bad').hidden = false;
+      showBad('This link is incomplete.', 'Please go back to Google Classroom and open the assignment link again, or tell your teacher.',
+              a ? 'The assignment name in the link, "' + a + '", has characters that aren\u2019t allowed.' : 'The link has no assignment name (?a=…).');
       return;
     }
+    const cfg = await readConfig();
+    if (cfg.status === 'missing' || cfg.status === 'unset') {
+      showTitle(readable(a));
+      if (cfg.status === 'missing') {
+        showBad('This assignment wasn\u2019t found.',
+                'Check that you opened the link from Google Classroom. If you did, tell your teacher. If the assignment was posted in the last few minutes, wait a minute and reload this page.',
+                'Looked for ' + ASSIGN_DIR + a + '.txt. The name must match the file exactly, including capital letters.');
+      } else {
+        showBad('This assignment isn\u2019t ready yet.',
+                'Please tell your teacher.',
+                ASSIGN_DIR + a + '.txt was found, but it doesn\u2019t select any questions yet.');
+      }
+      return;
+    }
+    showTitle(cfg.title);
     const target = base + '?a=' + encodeURIComponent(a);
     $('openBtn').href = target;
     $('chooseBtn').href = 'https://accounts.google.com/AccountChooser?continue=' + encodeURIComponent(target);
-    showTitle();
 
     const kind = await browserKind();
     if (BLOCKS_CHECK[kind]) { showHelp(kind, true); return; }
